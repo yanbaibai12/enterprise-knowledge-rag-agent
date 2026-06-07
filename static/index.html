@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业知识库 RAG-Agent 系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<!-- 登录页 -->
+<div class="login-container" id="loginPage">
+    <div class="login-left">
+        <div class="login-brand">
+            <div class="brand-icon"><i data-lucide="brain"></i></div>
+            <h1>企业知识库</h1>
+            <h2>RAG-Agent 智能系统</h2>
+        </div>
+        <div class="login-features">
+            <div class="feature-item">
+                <div class="feature-icon"><i data-lucide="file-text"></i></div>
+                <div class="feature-text">
+                    <h4>智能文档解析</h4>
+                    <p>自动识别、解析、分块企业文档</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i data-lucide="brain"></i></div>
+                <div class="feature-text">
+                    <h4>AI 向量化存储</h4>
+                    <p>深度语义理解，精准向量检索</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i data-lucide="message-square"></i></div>
+                <div class="feature-text">
+                    <h4>智能问答对话</h4>
+                    <p>基于知识库的精准问答体验</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <div class="login-right">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="icon"><i data-lucide="brain"></i></div>
+                <h1>欢迎回来</h1>
+                <p>登录您的账户以继续使用系统</p>
+            </div>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user"></i>
+                        <input type="text" class="form-input" id="username" placeholder="请输入用户名" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock"></i>
+                        <input type="password" class="form-input" id="password" placeholder="请输入密码">
+                    </div>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" checked>
+                        <span>记住我</span>
+                    </label>
+                    <a href="#" class="forgot-link">忘记密码？</a>
+                </div>
+                <button class="btn btn-primary" onclick="handleLogin()">
+                    <i data-lucide="log-in"></i> 登 录
+                </button>
+                <div class="divider">
+                    <span>或</span>
+                </div>
+                <button class="btn btn-outline" onclick="showRegister()">
+                    <i data-lucide="user-plus"></i> 创建新账户
+                </button>
+            </div>
+            
+            <div id="registerForm" style="display:none;">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user-plus"></i>
+                        <input type="text" class="form-input" id="regUsername" placeholder="设置用户名" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail"></i>
+                        <input type="email" class="form-input" id="regEmail" placeholder="输入邮箱（可选）">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="shield"></i>
+                        <input type="password" class="form-input" id="regPassword" placeholder="设置密码（至少6位）">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="handleRegister()">
+                    <i data-lucide="user-check"></i> 注 册
+                </button>
+                <div class="divider">
+                    <span>或</span>
+                </div>
+                <button class="btn btn-outline" onclick="showLogin()">
+                    <i data-lucide="arrow-left"></i> 返回登录
+                </button>
+            </div>
+            
+
+        </div>
+    </div>
+</div>
+
+<!-- 主应用 -->
+<div class="app-layout" id="appLayout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="icon"><i data-lucide="brain"></i></div>
+                <div class="brand-text"><h2>RAG-Agent</h2><span>v2.0.0</span></div>
+            </div>
+        </div>
+        <nav class="nav-section">
+            <div class="nav-label">概览</div>
+            <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+                <i data-lucide="layout-dashboard"></i> 工作台
+            </div>
+            <div class="nav-label">功能</div>
+            <div class="nav-item" data-view="documents" onclick="switchView('documents')">
+                <i data-lucide="file-text"></i> 文档管理
+            </div>
+            <div class="nav-item" data-view="chat" onclick="switchView('chat')">
+                <i data-lucide="message-square"></i> AI 对话
+            </div>
+            <div class="nav-item" data-view="sessions" onclick="loadSessions(); switchView('sessions')">
+                <i data-lucide="history"></i> 会话历史
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">用户</div>
+                    <div class="user-email" id="userEmail">user@example.com</div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">
+                <i data-lucide="log-out"></i> 退出登录
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+                <span class="page-title" id="pageTitle">工作台</span>
+            </div>
+            <div class="top-bar-right">
+                <button class="theme-toggle" onclick="toggleTheme()"><i data-lucide="sun"></i></button>
+                <span class="time-display" id="currentTime"></span>
+            </div>
+        </header>
+
+        <!-- 工作台 -->
+        <div class="content-area view active" id="view-dashboard">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card purple"><div class="stat-header"><div class="stat-icon purple"><i data-lucide="file-text"></i></div></div><div class="stat-value" id="statDocs">-</div><div class="stat-label">知识文档数</div></div>
+                <div class="stat-card green"><div class="stat-header"><div class="stat-icon green"><i data-lucide="list"></i></div></div><div class="stat-value" id="statChunks">-</div><div class="stat-label">切片总数</div></div>
+                <div class="stat-card blue"><div class="stat-header"><div class="stat-icon blue"><i data-lucide="message-square"></i></div></div><div class="stat-value" id="statChats">-</div><div class="stat-label">对话次数</div></div>
+                <div class="stat-card orange"><div class="stat-header"><div class="stat-icon orange"><i data-lucide="users"></i></div></div><div class="stat-value" id="statUsers">-</div><div class="stat-label">注册用户数</div></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i data-lucide="rocket"></i> 快速开始</h3></div>
+                <div class="card-body">
+                    <p>欢迎使用 <strong>企业知识库 RAG-Agent 系统</strong>！上传您的企业文档 → 系统自动解析、分块、向量化存储 → 通过 AI 对话进行智能检索问答。</p>
+                    <p style="margin-top:12px">支持格式：<code>.pdf</code> <code>.docx</code> <code>.txt</code> <code>.md</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文档管理 -->
+        <div class="content-area view" id="view-documents">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()" id="dropZone">
+                <div class="upload-icon"><i data-lucide="upload-cloud"></i></div>
+                <div class="upload-text">
+                    <h4>点击或拖拽上传文件</h4>
+                    <p>支持 PDF / DOCX / TXT / Markdown</p>
+                    <div class="formats">最大 50MB</div>
+                </div>
+            </div>
+            <input type="file" class="file-input" id="fileInput" multiple onchange="handleUpload(this.files)">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i data-lucide="folder"></i> 已上传文档</h3>
+                    <button class="btn btn-sm btn-ghost" onclick="loadDocuments()"><i data-lucide="refresh-cw"></i> 刷新</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead><tr><th>文件名</th><th>类型</th><th>状态</th><th>大小</th><th>切片数</th><th>操作</th></tr></thead>
+                        <tbody id="docTableBody"><tr><td colspan="6"><div class="empty-state"><div class="icon"><i data-lucide="inbox"></i></div><h3>暂无文档</h3><p>请先上传文件</p></div></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 对话 -->
+        <div class="content-area view" id="view-chat">
+            <div class="chat-container">
+                <div class="chat-tabs">
+                    <div class="chat-tab active" onclick="switchChatMode('rag', this)"><i data-lucide="search"></i> RAG 增强问答</div>
+                    <div class="chat-tab" onclick="switchChatMode('agent', this)"><i data-lucide="bot"></i> Agent 智能对话</div>
+                    <div class="chat-tab" onclick="switchChatMode('search', this)"><i data-lucide="book-open"></i> 知识检索</div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state" id="chatEmptyState">
+                        <div class="icon" id="emptyIcon"><i data-lucide="message-square"></i></div>
+                        <h3 id="emptyTitle">开始对话</h3>
+                        <p id="emptyDesc">基于您上传的企业知识库进行智能问答</p>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <textarea class="chat-input" id="chatInput" placeholder="输入您的问题..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+                    <button class="send-btn" id="chatSendBtn" onclick="sendMessage()"><i data-lucide="send"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 会话历史 -->
+        <div class="content-area view" id="view-sessions">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i data-lucide="history"></i> 历史会话</h3></div>
+                <div class="card-body session-list" id="sessionList"><div class="empty-state"><div class="icon"><i data-lucide="inbox"></i></div><h3>暂无会话</h3><p>开始对话后将显示历史记录</p></div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 加载遮罩 -->
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+
+<script src="/static/app.js"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>
